@@ -13,10 +13,6 @@ import HomePage from './pages/home/Home';
 
 const IconsPage = lazyWithRetry(() => import('./pages/icons/IconsPage'));
 const IconDetail = lazyWithRetry(() => import('./pages/icon/IconDetail'));
-const BrandDetail = lazyWithRetry(() => import('./pages/custom-icon/BrandDetail'));
-const FlagDetail = lazyWithRetry(() => import('./pages/custom-icon/FlagDetail'));
-const GlassDetail = lazyWithRetry(() => import('./pages/custom-icon/GlassDetail'));
-const FileDetail = lazyWithRetry(() => import('./pages/custom-icon/FileDetail'));
 
 const DocsPage = lazyWithRetry(() => import('./pages/docs/DocsPage'));
 const PackagesPage = lazyWithRetry(() => import('./pages/packages/PackagesPage'));
@@ -46,7 +42,6 @@ function ScrollToTop() {
 
 const VALID_ROUTES = [
   '/', '/icons', '/packages', '/blog', '/faq', '/sponsor', '/terms', '/privacy', '/license', '/brand',
-  '/flags', '/brands', '/glass', '/file-icons'
 ];
 
 function isKnownRoute(pathname: string) {
@@ -54,10 +49,6 @@ function isKnownRoute(pathname: string) {
   if (pathname === '/support' || pathname === '/donate') return true;
   if (
     pathname.startsWith('/icon/') ||
-    pathname.startsWith('/brands/') ||
-    pathname.startsWith('/flags/') ||
-    pathname.startsWith('/glass/') ||
-    pathname.startsWith('/file-icons/') ||
     pathname.startsWith('/docs') ||
     pathname.startsWith('/blog')
   ) {
@@ -72,10 +63,6 @@ function Layout() {
   const hideFooter =
     is404 ||
     pathname === '/icons' ||
-    pathname === '/flags' ||
-    pathname === '/brands' ||
-    pathname === '/glass' ||
-    pathname === '/file-icons' ||
     pathname.startsWith('/docs') ||
     pathname === '/faq';
 
@@ -87,15 +74,7 @@ function Layout() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/icons" element={<IconsPage />} />
-            <Route path="/flags" element={<IconsPage />} />
-            <Route path="/brands" element={<IconsPage />} />
-            <Route path="/glass" element={<IconsPage />} />
-            <Route path="/file-icons" element={<IconsPage />} />
             <Route path="/icon/:name" element={<IconDetail />} />
-            <Route path="/brands/:name" element={<BrandDetail />} />
-            <Route path="/flags/:name" element={<FlagDetail />} />
-            <Route path="/glass/:name" element={<GlassDetail />} />
-            <Route path="/file-icons/:name" element={<FileDetail />} />
 
             <Route path="/docs" element={<DocsPage />} />
             <Route path="/docs/:framework" element={<DocsPage />} />

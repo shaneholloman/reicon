@@ -58,12 +58,9 @@ export default function MobileMenu({ stars }: MobileMenuProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  // Lock body scroll & block background touch/wheel without altering html overflow or sticky header layout
+  // Block background touch/wheel/arrow-key scroll while keeping sticky header pinned at top
   useEffect(() => {
     if (!isMounted) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const handleTouchMove = (e: TouchEvent) => {
       const target = e.target as HTMLElement | null;
@@ -106,7 +103,6 @@ export default function MobileMenu({ stars }: MobileMenuProps) {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('keydown', handleKeyDown);
@@ -150,31 +146,6 @@ export default function MobileMenu({ stars }: MobileMenuProps) {
             aria-modal="true"
             aria-label="Mobile navigation"
           >
-            <div className="mobile-menu-head">
-              <Link to="/" className="brand" onClick={closeMenu}>
-                <span className="brand-mark">
-                  <img src="/favicon/favicon.svg" alt="Reicon logo" width="16" height="16" />
-                </span>
-                <span className="brand-word">
-                  <span className="brand-word-strong">Reicon</span>
-                  <span className="brand-word-dim">.dev</span>
-                </span>
-              </Link>
-
-              <button
-                type="button"
-                className="icon-btn nav-burger"
-                aria-label="Close menu"
-                aria-expanded="true"
-                onClick={closeMenu}
-              >
-                <span className="nav-burger-box" aria-hidden="true">
-                  <span className="nav-burger-line nav-burger-line--top"></span>
-                  <span className="nav-burger-line nav-burger-line--bottom"></span>
-                </span>
-              </button>
-            </div>
-
             <nav className="mobile-menu" id="mobile-menu" aria-label="Mobile">
               <ul className="mobile-menu-list">
                 <li>

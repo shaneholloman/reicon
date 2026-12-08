@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-const PROMO_URL = 'https://3dicons.reicon.dev/';
-const DISMISS_KEY = 'reicon:3dicons-promo-dismissed';
+const PROMO_URL = 'https://pro.reicon.dev';
+const DISMISS_KEY = 'reicon:pro-promo-dismissed';
 
 function getDismissed(): boolean {
   try {
@@ -31,29 +31,29 @@ export default function PromoBanner() {
         href={PROMO_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Explore 3D Icons for designers and developers"
+        aria-label="Explore Reicon Pro — 7 variants, private package, and MCP"
         className="block"
       >
         <div className="relative overflow-hidden bg-[#1a1a1a] transition-colors duration-200 group-hover:bg-[#202020]">
           <img
-            src="/extra/3dicon-banner.png"
-            alt="3D Icons for Designers and Developers"
-            width={800}
-            height={400}
+            src="/ui/reicon-pro.webp"
+            alt="Reicon Pro preview"
+            width={2400}
+            height={1260}
             loading="lazy"
             style={{
               maskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)',
               WebkitMaskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)',
             }}
-            className="block h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="block aspect-[40/21] w-full object-cover object-[center_22%] transition-transform duration-300 group-hover:scale-[1.02]"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent via-[#1a1a1a]/65 to-[#1a1a1a] backdrop-blur-[1px] transition-colors duration-200 group-hover:via-[#202020]/65 group-hover:to-[#202020]" />
         </div>
 
         <div className="flex items-center justify-between gap-3 p-3.5">
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-medium text-[#ededed]">Explore 3D Icons</p>
-            <p className="truncate text-[12px] text-[#737373]">3dicons.reicon.dev</p>
+            <p className="truncate text-[13px] font-medium text-[#ededed]">Explore Reicon Pro</p>
+            <p className="truncate text-[12px] text-[#737373]">pro.reicon.dev · LAUNCH30</p>
           </div>
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[#c9c9c9] transition-colors group-hover:bg-white/[0.1] group-hover:text-white">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="1.8">
@@ -66,7 +66,7 @@ export default function PromoBanner() {
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss 3D Icons promotion"
+        aria-label="Dismiss Reicon Pro promotion"
         className="absolute right-2.5 top-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white/80 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2">

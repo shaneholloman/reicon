@@ -1,18 +1,18 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { EASE } from './utils';
-import { useDuotoneData } from '@/hooks/useDuotoneData';
-import { useMemo, useEffect } from 'react';
+
+const AVAILABLE_WEIGHTS = ['outline', 'filled'] as const;
 
 interface IconPreviewProps {
   pascalName: string;
   iconCategory: string;
   contributorGithub: string | null;
   name?: string;
-  activeWeight: string;
+  activeWeight: 'outline' | 'filled';
   previewSize: number;
   useCustomColor: boolean;
   customColor: string;
-  onSetActiveWeight: (w: 'outline' | 'filled' | 'duotone') => void;
+  onSetActiveWeight: (w: 'outline' | 'filled') => void;
   onSetPreviewSize: (s: number) => void;
   onReset: () => void;
 }
@@ -22,28 +22,6 @@ export default function IconPreview({
   activeWeight, previewSize, useCustomColor, customColor,
   onSetActiveWeight, onSetPreviewSize, onReset,
 }: IconPreviewProps) {
-  const { duotoneMap } = useDuotoneData('Duotone');
-
-  const hasDuotone = useMemo(() => {
-    return Boolean(name && duotoneMap && duotoneMap[name]?.code);
-  }, [name, duotoneMap]);
-
-  useEffect(() => {
-    if (duotoneMap && !hasDuotone && activeWeight === 'duotone') {
-      onSetActiveWeight('outline');
-    }
-  }, [duotoneMap, hasDuotone, activeWeight, onSetActiveWeight]);
-
-  const availableWeights = useMemo(() => {
-    return hasDuotone ? (['outline', 'filled', 'duotone'] as const) : (['outline', 'filled'] as const);
-  }, [hasDuotone]);
-
-  const duotoneSvgInnerHtml = useMemo(() => {
-    if (activeWeight !== 'duotone' || !name || !duotoneMap?.[name]?.code) return null;
-    const rawCode = duotoneMap[name].code;
-    return rawCode.replace(/fill="#[A-Fa-f0-9]{6}"/gi, 'fill="currentColor"');
-  }, [activeWeight, name, duotoneMap]);
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -68,18 +46,13 @@ export default function IconPreview({
             transition={{ duration: 0.22, ease: EASE }}
             className="flex items-center justify-center"
           >
-            {activeWeight === 'duotone' && duotoneSvgInnerHtml ? (
-              <svg
-                viewBox="0 0 24 24"
-                width={previewSize}
-                height={previewSize}
-                style={{ color: useCustomColor ? customColor : '#ffffff' }}
-                aria-label={`${pascalName} icon preview`}
-                dangerouslySetInnerHTML={{ __html: duotoneSvgInnerHtml }}
-              />
-            ) : (
-              <re-icon icon={name} weight={activeWeight} size={previewSize} color={useCustomColor ? customColor : '#ffffff'} aria-label={`${pascalName} icon preview`} />
-            )}
+            <re-icon
+              icon={name}
+              weight={activeWeight}
+              size={previewSize}
+              color={useCustomColor ? customColor : '#ffffff'}
+              aria-label={`${pascalName} icon preview`}
+            />
           </motion.div>
         </AnimatePresence>
       </div>
@@ -126,13 +99,13 @@ export default function IconPreview({
         <div>
           <label className="text-xs text-white/50 mb-2 block font-medium">Weight</label>
           <div className="flex gap-2">
-            {availableWeights.map((w) => (
-              <button key={w} onClick={() => onSetActiveWeight(w)}
-                className={`flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${activeWeight === w ? 'bg-[#9B8AFB] text-white border border-[#9B8AFB]' : 'bg-[#2a2a2a] text-white/50 border border-white/10 hover:text-white hover:bg-[#323232]'}`}>
+            {AVAILABLE_WEIGHTS.map((w) => (
+              <button
+                key={w}
+                onClick={() => onSetActiveWeight(w)}
+                className={`flex-1 px-3 py-2 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center justify-center gap-1.5 ${activeWeight === w ? 'bg-[#9B8AFB] text-white border border-[#9B8AFB]' : 'bg-[#2a2a2a] text-white/50 border border-white/10 hover:text-white hover:bg-[#323232]'}`}
+              >
                 <span>{w.charAt(0).toUpperCase() + w.slice(1)}</span>
-                {w === 'duotone' && (
-                  <span className="text-[9px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/20 text-white">Beta</span>
-                )}
               </button>
             ))}
           </div>
@@ -149,14 +122,12 @@ export default function IconPreview({
             min={16}
             max={256}
             value={previewSize}
-            aria-label="Icon preview size"
             onChange={(e) => onSetPreviewSize(Number(e.target.value))}
-            className="w-full h-1.5 rounded-full appearance-none bg-white/10 accent-[#9B8AFB] cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#9B8AFB] [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(155,138,251,0.6)]"
+            aria-label="Preview size"
+            className="w-full h-1.5 bg-[#2a2a2a] rounded-lg appearance-none cursor-pointer accent-[#9B8AFB]"
           />
         </div>
       </div>
     </motion.div>
   );
 }
-
-

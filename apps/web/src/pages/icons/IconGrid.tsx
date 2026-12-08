@@ -1,58 +1,94 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, type ReactNode } from 'react';
 import IconCard, { IconCardSkeleton } from '@/components/ui/IconCard';
-import DuotoneIconCard from '@/components/ui/DuotoneIconCard';
-import CustomSvgCard, { type CustomSvgIcon } from '@/components/ui/CustomSvgCard';
 import { Highlight } from '@/components/ui/Highlight';
+import ReiconProCard from '@/components/ui/ReiconProCard';
 import { IconTooltipProvider } from '@/components/ui/IconTooltip';
-import type { DuotoneIconInfo } from '@/hooks/useDuotoneData';
-import { warmGlassCache } from '@/utils/glassCache';
 
-// 144 items per batch cleanly divides across all responsive grid column layouts (3, 6, 8, 9, 12, 16)
+// 144 items per batch cleanly divides across all responsive grid column layouts
 const INITIAL_BATCH = 144;
 const STEP_BATCH = 144;
-
-// Continuous runway buffer (in px): trigger loading the next batch when the user
-// is within 1600px of the bottom (approx. 1.5 - 2 screen heights ahead) so scrolling
-// is completely seamless and never interrupted.
 const RUNWAY_THRESHOLD = 1600;
 const VISIBLE_STATE_KEY = 'reicon_last_visible_state';
+const PRO_SEED_KEY = 'reicon_pro_grid_seed';
+
+const MIN_PRO_GAP = 72;
+const PRO_GAP_SPREAD = 52; // gaps span 72..123 icons (~8–14 rows apart on desktop)
+
+function hashSeed(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function createPrng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getSessionSeed(): number {
+  try {
+    const saved = sessionStorage.getItem(PRO_SEED_KEY);
+    if (saved) {
+      const parsed = Number(saved);
+      if (Number.isFinite(parsed)) return parsed >>> 0;
+    }
+    const generated = Math.floor(Math.random() * 0xffffffff) >>> 0;
+    sessionStorage.setItem(PRO_SEED_KEY, String(generated));
+    return generated;
+  } catch {
+    return 0x9e3779b9;
+  }
+}
+
+function buildProCardPositions(totalCards: number, seedKey: string, sessionSeed: number): Map<number, number> {
+  const map = new Map<number, number>();
+  if (totalCards <= 0) return map;
+
+  const rand = createPrng(sessionSeed ^ hashSeed(seedKey));
+  const firstPos = totalCards >= 12 ? Math.floor(rand() * 7) : 0;
+  map.set(firstPos, 0);
+
+  let slotIndex = 1;
+  let nextPos = firstPos + MIN_PRO_GAP + Math.floor(rand() * PRO_GAP_SPREAD);
+  while (nextPos + 18 < totalCards) {
+    map.set(nextPos, slotIndex++);
+    nextPos += MIN_PRO_GAP + Math.floor(rand() * PRO_GAP_SPREAD);
+  }
+
+  return map;
+}
 
 interface IconGridProps {
   filteredIcons: string[];
-  customIcons?: CustomSvgIcon[] | null;
-  customSetType?: 'brand' | 'flag' | 'glass' | 'file';
-  glassColor?: string;
   activeStyle: string;
   displaySize: number;
   displayWeight: string;
   ready: boolean;
-  sectionLoading?: boolean;
   filterKey?: string;
   searchQuery: string;
   onSearchClear: () => void;
-  duotoneMap?: Record<string, DuotoneIconInfo> | null;
-  duotoneLoading?: boolean;
-  onIconCopy?: (name: string) => void;
 }
 
 export default function IconGrid({
   filteredIcons,
-  customIcons,
-  customSetType = 'brand',
-  glassColor = '#9B8AFB',
   activeStyle,
   displaySize,
   displayWeight,
   ready,
-  sectionLoading = false,
   filterKey,
   searchQuery,
   onSearchClear,
-  duotoneMap,
-  duotoneLoading,
-  onIconCopy,
 }: IconGridProps) {
-  const resolvedFilterKey = filterKey ?? `${customIcons ? customSetType : 'ui'}:${activeStyle}:${searchQuery.trim()}`;
+  const resolvedFilterKey = filterKey ?? `ui:${activeStyle}:${searchQuery.trim()}`;
+  const [sessionSeed] = useState(getSessionSeed);
 
   const [visibleCount, setVisibleCount] = useState(() => {
     try {
@@ -79,88 +115,40 @@ export default function IconGrid({
       );
     } catch {}
   }, [resolvedFilterKey, visibleCount]);
+
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const totalCards = filteredIcons.length;
+  const isSearching = Boolean(searchQuery.trim());
 
-  // Stabilize callbacks with useRef to avoid breaking React.memo on cards
-  const onIconCopyRef = useRef(onIconCopy);
-  onIconCopyRef.current = onIconCopy;
-
-  const stableOnSelect = useCallback((name: string) => {
-    if (onIconCopyRef.current) {
-      onIconCopyRef.current(name);
-    }
-  }, []);
-
-  const effectiveIcons = useMemo(() => {
-    if (activeStyle === 'Duotone' && duotoneMap) {
-      return filteredIcons.filter((name) => Boolean(duotoneMap[name]));
-    }
-    return filteredIcons;
-  }, [filteredIcons, activeStyle, duotoneMap]);
-
-  const totalCards = customIcons ? customIcons.length : effectiveIcons.length;
-
-  // Synchronous state adjustment during render when the stable filter key changes
   const [prevFilterKey, setPrevFilterKey] = useState(resolvedFilterKey);
   if (prevFilterKey !== resolvedFilterKey) {
     setPrevFilterKey(resolvedFilterKey);
     setVisibleCount(INITIAL_BATCH);
   }
 
-  // Pre-warm glass icon cache in idle time for smooth scrolling
-  useEffect(() => {
-    if (customSetType === 'glass' && customIcons && customIcons.length > 0) {
-      const nextSlice = customIcons.slice(visibleCount, visibleCount + STEP_BATCH);
-      if (nextSlice.length > 0) {
-        warmGlassCache(nextSlice, glassColor, displaySize);
-      }
-    }
-  }, [customSetType, customIcons, visibleCount, displaySize, glassColor]);
+  const proPositions = useMemo(() => {
+    if (isSearching || totalCards === 0) return new Map<number, number>();
+    return buildProCardPositions(totalCards, resolvedFilterKey, sessionSeed);
+  }, [isSearching, totalCards, resolvedFilterKey, sessionSeed]);
 
-  const visibleCards = useMemo(() => {
-    if (customIcons) {
-      const slice = customIcons.slice(0, visibleCount);
-      return slice.map((icon) => (
-        <CustomSvgCard
-          key={icon.name}
-          icon={icon}
-          size={displaySize}
-          setType={customSetType}
-          color={customSetType === 'glass' ? glassColor : undefined}
-          onSelect={stableOnSelect}
-        />
-      ));
+  const visibleSliceCount = Math.min(visibleCount, totalCards);
+
+  const visibleItems = useMemo(() => {
+    const slice = filteredIcons.slice(0, visibleCount);
+    const items: ReactNode[] = [];
+    for (let i = 0; i < slice.length; i++) {
+      const promoSlot = proPositions.get(i);
+      if (promoSlot !== undefined) {
+        items.push(<ReiconProCard key={`reicon-pro-${promoSlot}`} id={promoSlot} />);
+      }
+      const name = slice[i];
+      items.push(<IconCard key={name} name={name} weight={displayWeight} size={displaySize} />);
     }
-    const slice = effectiveIcons.slice(0, visibleCount);
-    if (activeStyle === 'Duotone' && duotoneMap) {
-      return slice.map((name) => (
-        <DuotoneIconCard
-          key={name}
-          name={name}
-          code={duotoneMap[name]?.code || ''}
-          size={displaySize}
-        />
-      ));
-    }
-    return slice.map((name) => (
-      <IconCard key={name} name={name} weight={displayWeight} size={displaySize} />
-    ));
-  }, [
-    customIcons,
-    effectiveIcons,
-    visibleCount,
-    activeStyle,
-    displaySize,
-    displayWeight,
-    customSetType,
-    glassColor,
-    duotoneMap,
-    stableOnSelect,
-  ]);
+    return items;
+  }, [filteredIcons, visibleCount, proPositions, displayWeight, displaySize]);
 
   const hasMore = visibleCount < totalCards;
 
-  // Central loadMore callback guarded against exceeding totalCards
   const loadMore = useCallback(() => {
     setVisibleCount((prev) => {
       if (prev >= totalCards) return prev;
@@ -168,7 +156,6 @@ export default function IconGrid({
     });
   }, [totalCards]);
 
-  // Check remaining scroll distance to bottom and maintain continuous runway
   const checkRunway = useCallback(() => {
     if (visibleCount >= totalCards) return;
 
@@ -181,26 +168,19 @@ export default function IconGrid({
     );
 
     const remaining = documentHeight - (scrollY + viewportHeight);
-
-    // If remaining content is less than RUNWAY_THRESHOLD, load next batch ahead of time
     if (remaining < RUNWAY_THRESHOLD) {
       loadMore();
     }
   }, [visibleCount, totalCards, loadMore]);
 
-  // Continuous runway check: whenever visibleCount changes, check if we still need
-  // more icons to fulfill the threshold (e.g. large monitors or fast scroll)
   useEffect(() => {
     if (visibleCount >= totalCards) return;
-
     const rafId = requestAnimationFrame(() => {
       checkRunway();
     });
-
     return () => cancelAnimationFrame(rafId);
   }, [visibleCount, totalCards, checkRunway]);
 
-  // Passive high-frequency scroll & resize listeners for silky-smooth infinite stream
   useEffect(() => {
     if (!hasMore) return;
 
@@ -215,8 +195,6 @@ export default function IconGrid({
 
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
-
-    // Initial check on mount
     onScrollOrResize();
 
     return () => {
@@ -226,7 +204,6 @@ export default function IconGrid({
     };
   }, [hasMore, checkRunway]);
 
-  // Complementary IntersectionObserver on sentinel
   const sentinelRef = useCallback(
     (node: HTMLDivElement | null) => {
       if (observerRef.current) {
@@ -249,7 +226,6 @@ export default function IconGrid({
     [loadMore]
   );
 
-  // Clean up observer on unmount
   useEffect(() => {
     return () => {
       if (observerRef.current) {
@@ -259,21 +235,7 @@ export default function IconGrid({
     };
   }, []);
 
-  // Section-switch loader takes priority
-  if (sectionLoading) {
-    return (
-      <div
-        className="flex min-h-[55vh] items-center justify-center"
-        role="status"
-        aria-live="polite"
-        aria-label="Loading icons"
-      >
-        <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/10 border-t-[#9B8AFB]" />
-      </div>
-    );
-  }
-
-  if (!ready || (activeStyle === 'Duotone' && duotoneLoading && !customIcons)) {
+  if (!ready) {
     return (
       <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-9 gap-2 sm:gap-2.5">
         {Array.from({ length: 96 }).map((_, i) => (
@@ -314,52 +276,13 @@ export default function IconGrid({
 
   return (
     <>
-      {customSetType === 'glass' && (
-        <svg width="0" height="0" className="absolute -z-50 pointer-events-none opacity-0 invisible" aria-hidden="true">
-          <defs>
-            <filter id="reicon_glass_engrave" x="-50%" y="-50%" width="200%" height="200%" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-              <feFlood floodOpacity="0" result="bg" />
-              <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
-              <feMorphology radius="24.2857" operator="erode" in="SourceAlpha" />
-              <feOffset dx="14.5714" dy="17" />
-              <feGaussianBlur stdDeviation="9.71429" />
-              <feColorMatrix type="matrix" values="0 0 0 0 0.270757 0 0 0 0 0.230207 0 0 0 0 0.53433 0 0 0 0.35 0" />
-              <feBlend mode="multiply" in2="bg" result="d1" />
-              <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
-              <feMorphology radius="24.2857" operator="erode" in="SourceAlpha" />
-              <feOffset dx="4.85714" dy="4.85714" />
-              <feGaussianBlur stdDeviation="2.42857" />
-              <feColorMatrix type="matrix" values="0 0 0 0 0.0469801 0 0 0 0 0 0 0 0 0 0.352351 0 0 0 0.25 0" />
-              <feBlend mode="multiply" in2="d1" result="d2" />
-              <feBlend mode="normal" in="SourceGraphic" in2="d2" result="shape" />
-              <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="softTL" />
-              <feOffset dx="-2.42857" dy="-2.42857" />
-              <feGaussianBlur stdDeviation="1.21429" />
-              <feComposite in2="softTL" operator="arithmetic" k2="-1" k3="1" />
-              <feColorMatrix type="matrix" values="0 0 0 0 0.130195 0 0 0 0 0.188321 0 0 0 0 0.420823 0 0 0 0.3 0" />
-              <feBlend mode="normal" in2="shape" result="i1" />
-              <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="softBR" />
-              <feOffset dx="2.42857" dy="2.42857" />
-              <feGaussianBlur stdDeviation="1.21429" />
-              <feComposite in2="softBR" operator="arithmetic" k2="-1" k3="1" />
-              <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0" />
-              <feBlend mode="normal" in2="i1" result="i2" />
-            </filter>
-            <radialGradient id="reicon_glass_ink" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(120 80) rotate(70) scale(180 360)">
-              <stop stopColor="#E4DEFD" />
-              <stop offset="0.5" stopColor="#9B8AFB" />
-              <stop offset="1" stopColor="#3820A0" />
-            </radialGradient>
-          </defs>
-        </svg>
-      )}
-      <div role="status" aria-live="polite" className="sr-only">Showing {visibleCards.length} of {totalCards} icons</div>
+      <div role="status" aria-live="polite" className="sr-only">Showing {visibleSliceCount} of {totalCards} icons</div>
       <IconTooltipProvider openDelay={100} closeDelay={120}>
         <Highlight
           className="absolute inset-0 rounded-2xl sm:rounded-[18px] border border-white/[0.08] bg-white/[0.04] pointer-events-none"
         >
-          <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-9 gap-2 sm:gap-2.5">
-            {visibleCards}
+          <div className="grid grid-flow-dense grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-9 gap-2 sm:gap-2.5">
+            {visibleItems}
           </div>
         </Highlight>
       </IconTooltipProvider>

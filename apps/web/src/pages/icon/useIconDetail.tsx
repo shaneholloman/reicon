@@ -20,14 +20,12 @@ export default function useIconDetail() {
   const { name } = useParams<{ name: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  const [activeWeight, setActiveWeightState] = useState<'outline' | 'filled' | 'duotone'>(() => {
+  const [activeWeight, setActiveWeightState] = useState<'outline' | 'filled'>(() => {
     const w = searchParams.get('weight')?.toLowerCase();
-    if (w === 'filled') return 'filled';
-    if (w === 'duotone') return 'duotone';
-    return 'outline';
+    return w === 'filled' ? 'filled' : 'outline';
   });
 
-  const setActiveWeight = useCallback((w: 'outline' | 'filled' | 'duotone') => {
+  const setActiveWeight = useCallback((w: 'outline' | 'filled') => {
     setActiveWeightState(w);
     const newParams = new URLSearchParams(searchParams);
     newParams.set('weight', w);
@@ -128,9 +126,7 @@ export default function useIconDetail() {
 
   useEffect(() => {
     const w = searchParams.get('weight')?.toLowerCase();
-    if (w === 'filled') setActiveWeightState('filled');
-    else if (w === 'duotone') setActiveWeightState('duotone');
-    else setActiveWeightState('outline');
+    setActiveWeightState(w === 'filled' ? 'filled' : 'outline');
   }, [name, searchParams]);
 
   useEffect(() => {

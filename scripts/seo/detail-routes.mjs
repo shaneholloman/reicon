@@ -1,15 +1,11 @@
 /**
- * detail-routes.mjs - Build-time route definitions for every detail page
- * (icons, brands, flags, glass, file-icons) so the generated static HTML
- * carries the correct per-page meta instead of falling back to the home page tags.
+ * detail-routes.mjs - Build-time route definitions for every icon detail page
+ * so the generated static HTML carries the correct per-page meta instead of
+ * falling back to the home page tags.
  *
  * Data sources (single source of truth):
  *   - scripts/icon-names.json            icon slug -> PascalCase name
  *   - data/icons-names-categories.json   icon slug -> category
- *   - data/brands.json                   brand icons
- *   - data/flag.json                     flag icons
- *   - data/filled.json                   glass icons
- *   - data/file-icons.json               file type icons
  */
 
 import { readFileSync } from 'fs';
@@ -139,97 +135,6 @@ function iconRoutes() {
   });
 }
 
-function customIconRoutes({ type, parentPath, parentLabel, label, descriptionLabel, items }) {
-  const routes = [];
-
-  for (const item of items) {
-    const slug = slugify(item.name);
-    // A slash would create an extra path segment the router cannot match.
-    if (slug.includes('/')) continue;
-
-    const displayName = formatIconName(item.name);
-    const path = `/${parentPath}/${encodeURIComponent(slug)}`;
-    const url = `${SITE}${path}`;
-    const title = `${displayName} ${label} Icon SVG - Reicon`;
-    const description = `Download or copy free ${displayName} vector ${descriptionLabel} SVG icon. Optimized, lossless, high-fidelity SVG code.`;
-
-    const trail = [
-      { name: 'Reicon', url: SITE },
-      { name: parentLabel, url: `${SITE}/${parentPath}` },
-      { name: displayName, url },
-    ];
-
-    routes.push({
-      path,
-      outDir: `${parentPath}/${slug}`,
-      title,
-      description,
-      ogImage: OG_IMAGE,
-      isIconPage: true,
-      jsonLd: [pageJsonLd({ url, title, description, name: displayName, breadcrumbId: `${url}#breadcrumb` })],
-      breadcrumb: breadcrumbJsonLd(url, trail),
-    });
-  }
-
-  return routes;
-}
-
-function brandRoutes() {
-  const data = readJson('data/brands.json');
-  return customIconRoutes({
-    parentPath: 'brands',
-    parentLabel: 'Brands',
-    label: 'Brand Logo',
-    descriptionLabel: 'brand logo',
-    items: data.icons || [],
-  });
-}
-
-function flagRoutes() {
-  const data = readJson('data/flag.json');
-  return customIconRoutes({
-    parentPath: 'flags',
-    parentLabel: 'Flags',
-    label: 'Flag',
-    descriptionLabel: 'flag',
-    items: data.icons || [],
-  });
-}
-
-function fileIconRoutes() {
-  const data = readJson('data/file-icons.json');
-  return customIconRoutes({
-    parentPath: 'file-icons',
-    parentLabel: 'File Icons',
-    label: 'File',
-    descriptionLabel: 'file',
-    items: data.icons || [],
-  });
-}
-
-function glassRoutes() {
-  const data = readJson('data/filled.json');
-  const seen = new Set();
-  const items = [];
-
-  for (const icons of Object.values(data.categories || {})) {
-    for (const name of Object.keys(icons)) {
-      const slug = slugify(name);
-      if (seen.has(slug)) continue;
-      seen.add(slug);
-      items.push({ name });
-    }
-  }
-
-  return customIconRoutes({
-    parentPath: 'glass',
-    parentLabel: 'Glass',
-    label: 'Glass',
-    descriptionLabel: 'glass',
-    items,
-  });
-}
-
 export function buildDetailRoutes() {
-  return [...iconRoutes(), ...brandRoutes(), ...flagRoutes(), ...glassRoutes(), ...fileIconRoutes()];
+  return iconRoutes();
 }

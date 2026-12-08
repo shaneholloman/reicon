@@ -1,28 +1,15 @@
 import { Helmet } from 'react-helmet-async';
-import { useLocation } from 'react-router-dom';
 import { PAGE_META } from '@/data/page-meta';
 
 export default function IconsHelmet() {
-  const { pathname } = useLocation();
-  const meta = PAGE_META[pathname] || PAGE_META['/icons'];
-
-  const breadcrumbsName =
-    pathname === '/glass'
-      ? 'Glass Icons'
-      : pathname === '/flags'
-      ? 'Country Flags'
-      : pathname === '/brands'
-      ? 'Brands & Social Media'
-      : pathname === '/file-icons'
-      ? 'File Icons'
-      : 'Icons';
+  const meta = PAGE_META['/icons'];
 
   return (
     <Helmet>
       <title>{meta.title}</title>
       <meta name="description" content={meta.description} />
       <link rel="canonical" href={meta.url} />
-      <meta name="keywords" content="free icons, SVG icons, icon library, browse icons, glass icons, flag icons, brand logos, file icons, file type icons, reicon" />
+      <meta name="keywords" content="free icons, SVG icons, icon library, browse icons, outline icons, filled icons, reicon" />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={meta.url} />
       <meta property="og:site_name" content="Reicon" />
@@ -41,7 +28,7 @@ export default function IconsHelmet() {
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Reicon", "item": "https://reicon.dev" },
-          { "@type": "ListItem", "position": 2, "name": breadcrumbsName, "item": meta.url }
+          { "@type": "ListItem", "position": 2, "name": "Icons", "item": meta.url }
         ]
       })}</script>
       <script type="application/ld+json">{JSON.stringify({

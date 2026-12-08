@@ -30,17 +30,6 @@ export const PACKAGES: PackageItem[] = [
         version: 'v1.2.5',
     },
     {
-        id: 'file-icons',
-        name: 'reicon-file',
-        npmPkg: 'reicon-file',
-        description: '920+ file type and developer tool icons as raw SVG paths for web and JavaScript applications.',
-        icon: <img src="/ui/folder.png" alt="reicon-file" width={48} height={48} className="w-12 h-12 object-contain" />,
-        npmUrl: 'https://www.npmjs.com/package/reicon-file',
-        sourceUrl: 'https://github.com/dqev/reicon/tree/main/packages/reicon-file',
-        guideUrl: '/file-icons',
-        version: 'v1.0.0',
-    },
-    {
         id: 'react',
         name: 'reicon-react',
         npmPkg: 'reicon-react',

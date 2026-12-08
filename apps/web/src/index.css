@@ -37,6 +37,7 @@
 
   --bg: #121212;
   --bg-base: #121212;
+  --site-header-height: 102px;
   --text: #ffffff;
   --text-base: #ffffff;
   --text-muted: rgba(202, 202, 202, 0.7);
@@ -603,8 +604,8 @@ h6 {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  min-height: calc(100vh - 67px);
-  min-height: calc(100svh - 67px);
+  min-height: calc(100vh - var(--site-header-height, 102px));
+  min-height: calc(100svh - var(--site-header-height, 102px));
   padding-top: 20px;    /* ← adjust hero top space here */
   padding-bottom: 40px; /* ← adjust hero bottom space here */
   text-align: center;
@@ -905,10 +906,67 @@ h6 {
   stroke: var(--hl-mid);
 }
 
-/* ─── Header Navigation (Exact new-deisgn.html) ─── */
-.site-nav {
+/* ─── Sticky Header Wrapper & Pro Announcement Bar ─── */
+.site-header-sticky {
   position: sticky;
   top: 0;
+  z-index: 40;
+  width: 100%;
+}
+
+.pro-announcement-bar {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 16px;
+  border: 0;
+  text-decoration: none;
+  background: linear-gradient(90deg, #9B8AFB 0%, #836ef9 50%, #9B8AFB 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: filter 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pro-announcement-bar:hover {
+  filter: brightness(1.04);
+}
+
+.pro-announcement-bar::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+}
+
+.pro-announcement-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Header Navigation (Exact new-deisgn.html) ─── */
+.site-nav {
+  position: relative;
   z-index: 105;
   width: 100%;
   background: rgba(18, 18, 18, 0.85);
@@ -1248,10 +1306,13 @@ h6 {
   transform: rotate(-45deg);
 }
 
-/* Full-Screen Mobile Menu Overlay */
+/* Full-Screen Mobile Menu Overlay (aligned below sticky header) */
 .mobile-menu-overlay {
   position: fixed;
-  inset: 0;
+  top: var(--site-header-height, 102px);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 200;
   display: flex;
   flex-direction: column;
@@ -1271,23 +1332,12 @@ h6 {
   pointer-events: none;
 }
 
-.mobile-menu-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  width: 100%;
-  box-sizing: border-box;
-  flex-shrink: 0;
-}
-
 .mobile-menu {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 20px 24px calc(40px + env(safe-area-inset-bottom, 0px));
+  padding: 28px 24px calc(40px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;

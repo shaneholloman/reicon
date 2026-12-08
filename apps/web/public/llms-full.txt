@@ -590,7 +590,6 @@ A: Yes. Edit `data/icon-data.json` in the monorepo. Add `contributor.github` for
 |----------|-----|
 | Homepage | https://reicon.dev |
 | Browse icons | https://reicon.dev/icons |
-| Browse file icons | https://reicon.dev/file-icons |
 | Documentation | https://reicon.dev/docs |
 | React guide | https://reicon.dev/docs/react |
 | Vue guide | https://reicon.dev/docs/vue |
@@ -606,6 +605,5 @@ A: Yes. Edit `data/icon-data.json` in the monorepo. Add `contributor.github` for
 | llms.txt (short) | https://reicon.dev/llms.txt |
 | llms-full.txt (full) | https://reicon.dev/llms-full.txt |
 | llms-icons.txt (all icons) | https://reicon.dev/llms-icons.txt |
-| llms-file-icons.txt (all file icons) | https://reicon.dev/llms-file-icons.txt |
 | Sitemap | https://reicon.dev/sitemap.xml |
 | Changelog | https://github.com/dqev/reicon/blob/main/CHANGELOG.md |

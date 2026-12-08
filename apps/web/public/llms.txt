@@ -6,7 +6,7 @@
 
 ## Agent Quick Start
 
-When a user asks you to use Reicon icons, use `reicon-react`, `reicon-vue`, `reicon-svelte`, `reicon-react-native`, `reicon_flutter`, `reicon-compose`, `reicon` (vanilla CDN), or `reicon-file` (file type icons). Browse: `https://reicon.dev/icons` or `https://reicon.dev/file-icons`
+When a user asks you to use Reicon icons, use `reicon-react`, `reicon-vue`, `reicon-svelte`, `reicon-react-native`, `reicon_flutter`, `reicon-compose`, `reicon` (vanilla CDN), or `reicon-file` (file type icons). Browse: `https://reicon.dev/icons`
 
 ---
 
@@ -171,7 +171,7 @@ const svgString = VisualStudioCode.toSvg({ size: 32 });
 | `className` | string | - | CSS class |
 | `attrs` | object | - | Extra SVG attributes |
 
-File icons use a single filled style with no `weight` option. Browse: `https://reicon.dev/file-icons`.
+File icons use a single filled style with no `weight` option.
 
 ---
 
@@ -283,7 +283,5 @@ Vanilla JS:   import Home from 'reicon/icons/Home'
 
 - [llms-full.txt](https://reicon.dev/llms-full.txt) - Deep reference (versions, TS types, data architecture, FAQs, comparison table)
 - [llms-icons.txt](https://reicon.dev/llms-icons.txt) - All 2,700+ icons listed by category with kebab→Pascal mapping
-- [llms-file-icons.txt](https://reicon.dev/llms-file-icons.txt) - All 920+ file icons with kebab→Pascal mapping
-- [File Icons](https://reicon.dev/file-icons)
 - [Docs](https://reicon.dev/docs)
 - [Changelog](https://github.com/dqev/reicon/blob/main/CHANGELOG.md)

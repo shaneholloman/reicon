@@ -149,4 +149,3 @@ ${items.map((item) => `- ${item.kebab} -> ${item.pascal}`).join('\n')}
 }
 
 generateIcons();
-generateFileIcons();
